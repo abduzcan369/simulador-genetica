@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulador Digital de Herencia Genética</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="container">
+      <h1>🧬 Simulador Digital de Herencia Genética</h1>
+      <p class="subtitle">Genética mendeliana · Teoría cromosómica · Interacciones alélicas · Herencia ligada al sexo</p>
+      <div id="status-bar" class="status-bar">Comprobando MySQL…</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Casos predefinidos -->
+    <section class="card">
+      <h2>Casos predefinidos</h2>
+      <div id="casos-grid" class="casos-grid"></div>
+    </section>
+
+    <!-- Configuración del cruce -->
+    <section class="card">
+      <h2>Configurar cruce</h2>
+      <div class="form-grid">
+        <div class="field">
+          <label for="trait">Rasgo / Trait</label>
+          <select id="trait"></select>
+        </div>
+        <div class="field">
+          <label for="parent1">Progenitor 1 (genotipo)</label>
+          <input type="text" id="parent1" value="Aa" placeholder="Ej: Aa, AaBb, IAi, XAXa" />
+        </div>
+        <div class="field">
+          <label for="parent2">Progenitor 2 (genotipo)</label>
+          <input type="text" id="parent2" value="Aa" placeholder="Ej: Aa, AaBb, IBi, XAY" />
+        </div>
+        <div id="campos-sexo" style="display: contents;">
+          <div class="field">
+            <label for="sexo1">Sexo progenitor 1</label>
+            <select id="sexo1">
+              <option value="XX">XX (hembra / mujer)</option>
+              <option value="XY">XY (macho / hombre)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="sexo2">Sexo progenitor 2</label>
+            <select id="sexo2">
+              <option value="XY" selected>XY (macho / hombre)</option>
+              <option value="XX">XX (hembra / mujer)</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="factor">Factor ambiental (0.1 – 2.0)</label>
+          <input type="number" id="factor" min="0.1" max="2.0" step="0.1" value="1.0" />
+        </div>
+        <div class="field">
+          <label for="modo">Modo</label>
+          <select id="modo">
+            <option value="teorico">Teórico (Punnett exacto)</option>
+            <option value="estocastico">Estocástico (N descendientes)</option>
+          </select>
+        </div>
+        <div class="field" id="n-field">
+          <label for="n">N descendientes</label>
+          <input type="number" id="n" min="10" max="10000" value="200" />
+        </div>
+        <div class="field checkbox-field">
+          <label>
+            <input type="checkbox" id="guardar" />
+            Guardar en historial MySQL
+          </label>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="btn-cruzar" class="btn primary">Ejecutar cruce</button>
+        <button id="btn-limpiar" class="btn secondary">Limpiar resultados</button>
+      </div>
+    </section>
+
+    <!-- Resultados -->
+    <section class="card" id="resultados-section" hidden>
+      <h2>Resultados</h2>
+      <div id="ratio-badge" class="ratio-badge"></div>
+
+      <div class="tabs">
+        <button class="tab active" data-tab="punnett">Cuadro de Punnett</button>
+        <button class="tab" data-tab="proporciones">Proporciones</button>
+        <button class="tab" data-tab="comparativa">Teórico vs Simulado</button>
+      </div>
+
+      <div id="tab-punnett" class="tab-content active">
+        <div class="two-cols">
+          <div id="punnett-container" class="punnett-wrap"></div>
+          <aside id="panel-explicacion" class="explicacion-box"></aside>
+        </div>
+      </div>
+      <div id="tab-proporciones" class="tab-content">
+        <div class="two-cols">
+          <div>
+            <h3>Genotipos</h3>
+            <div id="tabla-geno"></div>
+          </div>
+          <div>
+            <h3>Fenotipos</h3>
+            <div id="tabla-feno"></div>
+          </div>
+        </div>
+      </div>
+      <div id="tab-comparativa" class="tab-content">
+        <div id="tabla-comparativa"></div>
+        <p class="hint">Solo disponible en modo estocástico.</p>
+      </div>
+    </section>
+
+    <!-- Historial -->
+    <section class="card">
+      <h2>Historial MySQL</h2>
+      <div class="actions">
+        <button id="btn-historial" class="btn secondary">Actualizar historial</button>
+      </div>
+      <div id="historial-container">
+        <p class="hint">Pulsa “Actualizar historial” para cargar registros guardados.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>Simulador de Herencia Genética · Python + Flask + MySQL</p>
+    </div>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
