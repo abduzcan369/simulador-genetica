@@ -10,28 +10,10 @@ let traits = {};
 // Init
 // ---------------------------------------------------------------------------
 async function init() {
-  await Promise.all([cargarStatus(), cargarCasos(), cargarTraits()]);
+  await Promise.all([cargarCasos(), cargarTraits()]);
   bindEvents();
   toggleNField();
   actualizarVisibilidadSexoPorTrait();
-}
-
-async function cargarStatus() {
-  try {
-    const r = await fetch("/api/status");
-    const d = await r.json();
-    const bar = $("#status-bar");
-    if (d.mysql_disponible) {
-      bar.textContent = "MySQL conectado · Historial disponible";
-      bar.className = "status-bar ok";
-    } else {
-      bar.textContent = "MySQL no disponible · El historial no se guardará";
-      bar.className = "status-bar fail";
-    }
-  } catch {
-    $("#status-bar").textContent = "Error de conexión con el servidor";
-    $("#status-bar").className = "status-bar fail";
-  }
 }
 
 async function cargarCasos() {
@@ -94,7 +76,6 @@ function aplicarCaso(c) {
 function bindEvents() {
   $("#btn-cruzar").addEventListener("click", ejecutarCruce);
   $("#btn-limpiar").addEventListener("click", limpiarResultados);
-  $("#btn-historial").addEventListener("click", cargarHistorial);
   $("#modo").addEventListener("change", toggleNField);
   $("#trait").addEventListener("change", actualizarVisibilidadSexoPorTrait);
 
@@ -126,7 +107,6 @@ async function ejecutarCruce() {
     factor_ambiental: parseFloat($("#factor").value) || 1.0,
     modo: $("#modo").value,
     n: parseInt($("#n").value, 10) || 200,
-    guardar: $("#guardar").checked,
     tema: traits[$("#trait").value]?.nombre || "Genética",
     tipo_cruce: $("#trait").value,
   };
@@ -326,39 +306,6 @@ function limpiarResultados() {
 // ---------------------------------------------------------------------------
 // Historial
 // ---------------------------------------------------------------------------
-async function cargarHistorial() {
-  const cont = $("#historial-container");
-  cont.innerHTML = "<p class='hint'>Cargando…</p>";
-  try {
-    const r = await fetch("/api/historial?limit=30");
-    const d = await r.json();
-    if (!d.mysql_disponible) {
-      cont.innerHTML = "<p class='hint'>MySQL no está disponible. No hay historial.</p>";
-      return;
-    }
-    if (!d.items || !d.items.length) {
-      cont.innerHTML = "<p class='hint'>No hay simulaciones guardadas todavía.</p>";
-      return;
-    }
-    cont.innerHTML = "";
-    d.items.forEach((item) => {
-      const div = document.createElement("div");
-      div.className = "hist-item";
-      div.innerHTML = `
-        <strong>#${item.id}</strong> · ${esc(item.tema)} · ${esc(item.tipo_cruce)}
-        <br>${esc(item.progenitor1)} × ${esc(item.progenitor2)}
-        <span class="meta">
-          ${item.modo} · N=${item.n_descendientes} · factor=${item.factor_ambiental}
-          · ${item.fecha_creacion || ""}
-        </span>
-      `;
-      cont.appendChild(div);
-    });
-  } catch {
-    cont.innerHTML = "<p class='hint'>Error al cargar el historial.</p>";
-  }
-}
-
 function esc(s) {
   if (s == null) return "";
   return String(s)

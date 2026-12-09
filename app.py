@@ -5,7 +5,6 @@ Aplicación Flask del Simulador Digital de Herencia Genética.
 from __future__ import annotations
 from flask import Flask, render_template, request, jsonify
 import genetica_engine as ge
-import db
 
 app = Flask(__name__)
 
@@ -46,10 +45,6 @@ def api_cruzar():
     modo = data.get("modo", "teorico")  # teorico | estocastico
     n = int(data.get("n", 100))
     seed = data.get("seed")
-    guardar = data.get("guardar", False)
-    tema = data.get("tema", "Genética clásica")
-    tipo_cruce = data.get("tipo_cruce", trait_id)
-
     trait = ge.obtener_trait(trait_id)
 
     if modo == "estocastico":
@@ -65,54 +60,17 @@ def api_cruzar():
             factor_ambiental=factor,
         )
 
-    sim_id = None
-    if guardar:
-        sim_id = db.guardar_simulacion(
-            tema=tema,
-            tipo_cruce=tipo_cruce,
-            progenitor1=parent1,
-            progenitor2=parent2,
-            resultados=resultado,
-            sexo_progenitor1=sexo1,
-            sexo_progenitor2=sexo2,
-            factor_ambiental=factor,
-            n_descendientes=n if modo == "estocastico" else 0,
-            modo=modo,
-        )
-
     return jsonify({
         "ok": True,
         "modo": modo,
         "resultado": resultado,
-        "simulacion_id": sim_id,
-        "mysql_disponible": db.is_available(),
     })
-
-
-@app.route("/api/historial")
-def api_historial():
-    limit = int(request.args.get("limit", 30))
-    items = db.listar_simulaciones(limit=limit)
-    return jsonify({
-        "ok": True,
-        "mysql_disponible": db.is_available(),
-        "items": items,
-    })
-
-
-@app.route("/api/historial/<int:id_>")
-def api_historial_detalle(id_):
-    item = db.obtener_simulacion(id_)
-    if item is None:
-        return jsonify({"ok": False, "error": "No encontrado o MySQL no disponible"}), 404
-    return jsonify({"ok": True, "item": item})
 
 
 @app.route("/api/status")
 def api_status():
     return jsonify({
         "ok": True,
-        "mysql_disponible": db.is_available(),
         "traits": list(ge.TRAITS.keys()),
         "casos": len(ge.CASOS_PREDEFINIDOS),
     })

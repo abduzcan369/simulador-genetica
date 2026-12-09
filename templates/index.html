@@ -3,19 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Simulador Digital de Herencia Genética</title>
+  <title>Laboratorio Virtual de Genética</title>
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
   <header class="header">
     <div class="container">
-      <h1>🧬 Simulador Digital de Herencia Genética</h1>
-      <p class="subtitle">Genética mendeliana · Teoría cromosómica · Interacciones alélicas · Herencia ligada al sexo</p>
-      <div id="status-bar" class="status-bar">Comprobando MySQL…</div>
+      <h1>🧬 Laboratorio Virtual de Genética</h1>
+      <p class="subtitle">Ocho temas · teoría, experimentación y preguntas frecuentes</p>
     </div>
   </header>
 
   <main class="container">
+    <section class="card"><label for="buscar">Busca cualquier concepto o pregunta</label><input id="buscar" placeholder="Ej. ¿Por qué aparecen flores rosadas?" autocomplete="off"><div id="hallazgos" aria-live="polite"></div></section>
+    <nav id="menu-temas" class="menu-temas" aria-label="Temas"></nav>
+    <section id="leccion" class="card"></section>
+    <section id="guiadas" class="card" hidden></section>
+    <section id="explorador" class="card"></section>
+    <section id="laboratorio" class="card" hidden></section>
+    <div id="cruces">
     <!-- Casos predefinidos -->
     <section class="card">
       <h2>Casos predefinidos</h2>
@@ -69,12 +75,7 @@
           <label for="n">N descendientes</label>
           <input type="number" id="n" min="10" max="10000" value="200" />
         </div>
-        <div class="field checkbox-field">
-          <label>
-            <input type="checkbox" id="guardar" />
-            Guardar en historial MySQL
-          </label>
-        </div>
+
       </div>
       <div class="actions">
         <button id="btn-cruzar" class="btn primary">Ejecutar cruce</button>
@@ -117,24 +118,22 @@
       </div>
     </section>
 
-    <!-- Historial -->
-    <section class="card">
-      <h2>Historial MySQL</h2>
-      <div class="actions">
-        <button id="btn-historial" class="btn secondary">Actualizar historial</button>
-      </div>
-      <div id="historial-container">
-        <p class="hint">Pulsa “Actualizar historial” para cargar registros guardados.</p>
-      </div>
-    </section>
+
+    </div>
+    <section class="card" id="teoria-ampliada"></section>
+    <section class="card" id="preguntas"><h2>Banco de preguntas</h2><label for="filtro-preguntas">Tema</label><select id="filtro-preguntas"></select><div id="banco"></div></section>
   </main>
 
   <footer class="footer">
     <div class="container">
-      <p>Simulador de Herencia Genética · Python + Flask + MySQL</p>
+      <p>Laboratorio Virtual de Genética · Aprende experimentando</p>
     </div>
   </footer>
 
   <script src="/static/app.js"></script>
+  <script src="/static/profundidad.js"></script>
+  <script src="/static/exploracion.js"></script>
+  <script src="/static/guiadas.js"></script>
+  <script src="/static/laboratorio.js"></script>
 </body>
 </html>
